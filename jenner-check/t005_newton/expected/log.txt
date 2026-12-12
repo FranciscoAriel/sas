@@ -1,0 +1,131 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /*------------------------------------------------------------------------------\
+4          |	This programme estimates parameters from normal distribution		|
+5          |	using Newton-Raphson algorithm with Fisher scoring.			|
+6          |										|
+7          |	You can modify the parameter mu and standard deviation also number	|
+8          |	of iterations and convergence criterion, seed. Initial values should    |
+9          |	be close to true parameters.						|
+10         \------------------------------------------------------------------------------*/
+11
+12         %LET n = 500;
+13         %LET mu = 5;
+14         %LET sd = 2;
+15         %LET nmax = 100;
+16         %LET eps = 0.0001;
+17         %LET semilla = 3;
+18         %LET inimu = 5.5;
+19         %LET iniv = 3.5;
+20
+21         /* Simulate 100 random variables*/
+22         DATA x;
+23         	DROP i;
+24         	DO i = 1 TO &n;
+25         		CALL STREAMINIT(&semilla);
+26         		x = RAND("NORMAL",&mu,&sd);
+27         		OUTPUT;
+28         	END;
+29         RUN;
+NOTE: DATA WORK.X
+
+
+NOTE: The data set WORK.X has 500 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+30         PROC MEANS DATA = x N MEAN STD;
+31         RUN;
+NOTE: PROC MEANS
+NOTE: PROC MEANS statement used.
+32         PROC IML;
+33         	/* Import read data*/
+34         	TITLE "Newton-Raphson algorithm with Fisher scoring";
+35         	USE x;
+36         	READ ALL;
+37         	n = &n;
+38         	ini1 = &inimu;
+39         	ini2 = &iniv;
+40         	inicial = ini1 // ini2;
+41         	nmax = &nmax;
+42         	eps = &eps;
+43         	START newton(inicial) GLOBAL (n,x,nmax,eps);
+44         		ini = inicial;
+45         		MATTRIB ini ROWNAME = {"Mean","Variance"} LABEL = "Initial values";
+46         		in1 = inicial[1];
+47         		in2 = inicial[2];
+48         		obj1 = -n/2#LOG(in2)-1/(2#in2)#(T(x-in1)*(x-in1));
+49         		MATTRIB obj1 LABEL = "Initial Log-likelihood";
+50         		i = 0;
+51         		diff = 1;
+52         		history = J(1,5);
+53         		DO WHILE ( i < &nmax & diff > &eps);
+54         			m = inicial[1];
+55         			v = inicial[2];
+56         			/* Gradient */
+57         			sc1 = 1/v*SUM(x-m);
+58         			sc2 = (T(x-m)*(x-m))/(2#v##2)-(n/(2#v));
+59         			score = sc1 // sc2;
+60         			/* Variance-covariance matrix */
+61         			h11 = v/n;
+62         			h22 = 2*v##2/n;
+63         			h = h11 || h22;
+64         			info = DIAG(h);
+65         			final = inicial+info*score;
+66         			diff = MAX(ABS(final-inicial));
+67         			i = i + 1;
+68         			a = final[1];
+69         			b = final[2];
+70         			logv = -n/2#LOG(b)-1/(2#b)#(T(x-a)*(x-a));
+71         			story = story // (i || logv || diff || a || b);
+72         			inicial = final;
+73         		END;
+74         		se1 = SQRT(info[1,1]);
+75         		se2 = SQRT(info[2,2]);
+76         		est1 = final[1];
+77         		est2 = final[2];
+78         		result = (est1 || se1)// (est2 || se2);
+79         		IF diff < eps THEN status = "Converged";
+80         		ELSE status = "Not converged";
+81         		MATTRIB i LABEL = "Iteration";
+82         		MATTRIB status LABEL = "Status";
+83         		MATTRIB result COLNAME={"Estimate","Standard error"}
+84         				ROWNAME={"Mean", "Variance"} LABEL = "Estimation";
+85         		MATTRIB story
+86         				COLNAME = {"Iteration","Log likelihood","Criterion","Mean","Variance"}
+87         				LABEL = "Iterations story";
+88         		PRINT ini,obj1,i,story,status, result;
+89         		IF (n > 50) THEN
+90         			DO;
+91         				li1 = est1 - se1#QUANTILE("NORMAL",.975);
+92         				ls1 = est1 + se1#QUANTILE("NORMAL",.975);
+93         				li2 = est2 - se2#QUANTILE("NORMAL",.975);
+94         				ls2 = est2 + se2#QUANTILE("NORMAL",.975);
+95         				PRINT "Normal distribution assumed";
+96         			END;
+97         		ELSE
+98         			DO;
+99         				li1 = est1 - se1#QUANTILE("T",.975,n-1);
+100        				ls1 = est1 + se1#QUANTILE("T",.975,n-1);
+101        				li2 = (n-1)#est2 / QUANTILE("CHISQ",.975,n-1);
+102        				ls2 = (n-1)#est2 / QUANTILE("CHISQ",.025,n-1);
+103        				PRINT "Exact confidence interval computed";
+104        			END;
+105        		;
+106        		ic1 = li1 || ls1;
+107        		ic2 = li2 || ls2;
+108        		ic = ic1 // ic2;
+109        		MATTRIB ic LABEL = "95% confidence interval"
+110        				COLNAME = {"Lower","Upper"} ROWNAME={"Mean", "Variance"};
+111        		PRINT ic;
+112        	FINISH;
+113        	CALL newton(inicial);
+114        	TITLE;
+115        QUIT;
+NOTE: PROC IML 
+
+
+NOTE: PROC IML elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds

@@ -1,0 +1,81 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          DATA density;
+4          	DO x = -3 TO 3 BY .1;
+5          		y = PDF("NORMAL",x);
+6          		z = PROBNORM(x);
+7          		OUTPUT;
+8          	END;
+9          RUN;
+NOTE: DATA WORK.DENSITY
+
+
+NOTE: The data set WORK.DENSITY has 61 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+10
+11         SYMBOL1
+12         	INTERPOL = JOIN
+13         	HEIGHT = 10pt
+14         	VALUE = NONE
+15         	LINE = 1
+16         	WIDTH = 2
+17         ;
+18         Axis1
+19         	WIDTH = 1
+20         	MINOR = NONE
+21         	LABEL = ( "Density" )
+22         ;
+23         Axis2
+24         	WIDTH = 1
+25         	MINOR = NONE
+26         ;
+27         TITLE;
+28         TITLE1 "Normal standard density";
+29         FOOTNOTE;
+30         FOOTNOTE1 "Created with the PDF() function";
+31
+32         PROC GPLOT DATA = density;
+33         	PLOT y * x  /
+34          	VAXIS=AXIS1
+35         	HAXIS=AXIS2
+36         	FRAME;
+37         RUN;
+38         QUIT;
+NOTE: PROC GPLOT data=WORK.DENSITY
+
+39
+40         SYMBOL1
+41         	INTERPOL = JOIN
+42         	HEIGHT = 10pt
+43         	VALUE = NONE
+44         	LINE = 1
+45         	WIDTH = 2
+46         ;
+47         Axis1
+48         	WIDTH = 1
+49         	MINOR = NONE
+50         	LABEL = ( "Probability" )
+51         ;
+52         Axis2
+53         	WIDTH = 1
+54         	MINOR = NONE
+55         ;
+56         TITLE;
+57         TITLE1 "Normal standard distribution";
+58         FOOTNOTE;
+59         FOOTNOTE1 "Created with the PROBNORM() function";
+60
+61         PROC GPLOT DATA = density;
+62         	PLOT z * x  /
+63          	VAXIS=AXIS1
+64         	HAXIS=AXIS2
+65         	FRAME;
+66         RUN;
+67         QUIT;
+NOTE: PROC GPLOT data=WORK.DENSITY
+
+NOTE: ODS plot written: /tmp/work/r_c099c8ba632f41cda47ad2bc7e98fe70/work/e90772de-3384-4eea-8fc3-03e8783d3cb2/grseg/work.gseg.gplot.svg
+NOTE: ODS plot written: ./ods_output/gplot_basic.svg

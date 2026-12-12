@@ -1,0 +1,200 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /*----------------------------------------------------------------------\
+4          |  This programme estimates parameters from cauchy distribution         |
+5          |  using Newton-Raphson algorithm.                 						|
+6          |                                                                       |
+7          |  You can modify the location parameter, number of iterations and      |
+8          |   convergence criterion, seed. Initial values should be close to true |
+9          |   parameters.                                                         |
+10         \----------------------------------------------------------------------*/
+11
+12         %LET n = 5;
+13         %LET mu = 0;
+14         %LET nmax = 100;
+15         %LET eps = 0.0001;
+16         %LET semilla =4;
+17         %LET inimu = 0;
+18         %LET xmin = -3;
+19         %LET xmax = 3;
+20         options nodate;
+21         ods noproctitle;
+22         /* Simulate 100 random variables*/
+23         DATA x;
+24           DROP i y;
+25           DO i = 1 TO &n;
+26             CALL STREAMINIT(&semilla);
+27             y = RAND("CAUCHY");
+28             x=y+&mu;
+29             OUTPUT;
+30           END;
+31         RUN;
+NOTE: DATA WORK.X
+
+
+NOTE: The data set WORK.X has 5 observations and 1 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+32         PROC IML;
+33           /* Import read data*/
+34           TITLE "Newton-Raphson algorithm";
+35           USE x;
+36           READ ALL;
+37           n = &n;
+38           ini1 = &inimu;
+39           inicial = ini1;
+40           nmax = &nmax;
+41           eps = &eps;
+42           START newton(inicial) GLOBAL (n,x,nmax,eps);
+43             ini = inicial;
+44             MATTRIB ini ROWNAME = {"Guess"} LABEL = "Initial values";
+45             obj1 = -n#LOG(CONSTANT("PI"))+SUM(1/((x-ini)##2+1));
+46             MATTRIB obj1 LABEL = "Initial Log-likelihood";
+47             i = 0;
+48             diff = 1;
+49             history = J(1,4);
+50             DO WHILE ( i < &nmax & diff > &eps);
+51               m = inicial;
+52               /* Gradient */
+53               score = SUM((2*(x-m))/((x-m)##2+1));
+54               /* Variance-covariance matrix */
+55               info = SUM((2*(x-m)##2-2)/((x-m)##2+1)##2);
+56               final = inicial-score/info;
+57               diff = MAX(ABS(final-inicial));
+58               i = i + 1;
+59               logv = -n#LOG(CONSTANT("PI"))+SUM(1/((x-final)##2+1));
+60               story = story // (i || logv || diff || final);
+61               inicial = final;
+62             END;
+63             result = final;
+64             IF diff < eps THEN status = "Converged";
+65             ELSE status = "Not converged";
+66             MATTRIB i LABEL = "Iteration";
+67             MATTRIB status LABEL = "Status";
+68             MATTRIB result COLNAME={"Estimate"}
+69                 ROWNAME={"Location Parameter"} LABEL = "Estimation";
+70             MATTRIB story
+71                 COLNAME = {"Iteration","Log likelihood","Criterion","Estimate"}
+72                 LABEL = "Iterations story";
+73             PRINT ini,obj1,i,story,status, result;
+74           FINISH;
+75           CALL newton(inicial);
+76           TITLE;
+77         QUIT;
+NOTE: PROC IML 
+
+
+NOTE: PROC IML elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+78
+79         PROC IML;
+80         	USE x;
+81         	READ ALL;
+82         	n = &n;
+83         	START llike(m) GLOBAL(n,x);
+84         		ll = -n#LOG(CONSTANT("PI"))+SUM(1/((x-m)##2+1));
+85         		RETURN(ll);
+86         	FINISH;
+87         	loc = DO(&xmin,&xmax,.1);
+88             len = NCOL(loc);
+89             y=J(len,1,.);
+90         	DO i = 1 TO len;
+91                 a = loc[i];
+92         		aux1 = llike(a);
+93         		y[i,] = aux1;
+94         	END;
+95             loc = T(loc);
+96             temp = loc || y;
+97         	CREATE datos FROM temp[COLNAME ={"Location","logvero"}];
+98         	APPEND FROM temp;
+99         QUIT;
+NOTE: PROC IML 
+
+
+NOTE: PROC IML elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+100        PROC SGPLOT DATA = datos;
+101            SCATTER X = location Y = logvero;
+102        	*dropline x=3.0297401 y=-58.1752 / dropto=both label="MLE"
+103              lineattrs=(color=blue pattern=dot) noclip;
+104            TITLE "Log-likelihood";
+105        RUN;
+NOTE: PROC SGPLOT data=WORK.DATOS
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+106
+107        PROC IML;
+108        	USE x;
+109        	READ ALL;
+110        	n = &n;
+111        	START grad(m) GLOBAL(n,x);
+112        		ll = SUM((2*(x-m))/((x-m)##2+1));
+113        		RETURN(ll);
+114        	FINISH;
+115        	loc = DO(&xmin,&xmax,.1);
+116            len = NCOL(loc);
+117            y=J(len,1,.);
+118        	DO i = 1 TO len;
+119                a = loc[i];
+120        		aux1 = grad(a);
+121        		y[i,] = aux1;
+122        	END;
+123            loc = T(loc);
+124            temp = loc || y;
+125        	CREATE datos2 FROM temp[COLNAME ={"Location","score"}];
+126        	APPEND FROM temp;
+127        QUIT;
+NOTE: PROC IML 
+
+
+NOTE: PROC IML elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+128        PROC SGPLOT DATA = datos2;
+129            SCATTER X = location Y = score;
+130        	*DROPLINE X = 6.5 Y = 0 /DROPTO = Y;
+131        	TITLE "Gradient";
+132        RUN;
+NOTE: PROC SGPLOT data=WORK.DATOS2
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot1.svg
+133
+134        PROC IML;
+135        	USE x;
+136        	READ ALL;
+137        	n = &n;
+138        	START jacob(m) GLOBAL(n,x);
+139        		ll = SUM((2*(x-m)##2-2)/((x-m)##2+1)##2);
+140        		RETURN(ll);
+141        	FINISH;
+142        	loc = DO(&xmin,&xmax,.1);
+143            len = NCOL(loc);
+144            y=J(len,1,.);
+145        	DO i = 1 TO len;
+146                a = loc[i];
+147        		aux1 = jacob(a);
+148        		y[i,] = aux1;
+149        	END;
+150            loc = T(loc);
+151            temp = loc || y;
+152        	CREATE datos3 FROM temp[COLNAME ={"Location","jacobian"}];
+153        	APPEND FROM temp;
+154        QUIT;
+NOTE: PROC IML 
+
+
+NOTE: PROC IML elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+155        PROC SGPLOT DATA = datos3;
+156            SCATTER X = location Y = jacobian;
+157        	*DROPLINE X = 6.5 Y = 0 /DROPTO = Y;
+158        	TITLE "Jacobian";
+159        RUN;
+NOTE: PROC SGPLOT data=WORK.DATOS3
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot2.svg

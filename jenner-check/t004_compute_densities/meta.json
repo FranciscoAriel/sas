@@ -1,0 +1,7 @@
+{
+  "bundle": "t004_compute_densities",
+  "source_file": "compute_densities.sas",
+  "source_blob_sha": "aaa64396dc575ad8e6cf872b3fab9af76d650246",
+  "source_commit": "3be4a6ecf7a2daec29c59d4a6b34146badc17c45",
+  "notes": "Author's script, byte-identical; only change is the obs=100 autoexec."
+}

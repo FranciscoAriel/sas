@@ -1,0 +1,109 @@
+                                                   The Jenner System             18:06 Wednesday, December 2, 2026     1
+
+                                                  The Mixed Procedure
+                                                   Model Information               
+
+                                     Data Set                          SASHELP.FISH
+                                     Dependent Variable                      Weight
+                                     Covariance Structure       Variance Components
+                                     Subject Effect                         Species
+                                     Estimation Method                         REML
+                                     Residual Variance Method               Profile
+                                     Fixed Effects SE Method            Model-Based
+                                     Degrees of Freedom Method          Containment
+
+                                                Class Level Information                
+
+                                 Class       Levels  Values                            
+                                 --------  --------  ----------------------------------
+                                 Species          5  Bream Parkki Perch Roach Whitefish
+
+                                                       Dimensions            
+
+                                           Covariance Parameters            3
+                                           Columns in X                     3
+                                           Columns in Z per Subject         2
+                                           Subjects                         5
+                                           Max Obs per Subject             34
+
+                                                Number of Observations          
+
+                                       Number of Observations Read           100
+                                       Number of Observations Used            99
+                                       Number of Observations Not Used         1
+
+                                                   Iteration History                 
+
+                                  Iteration  Evaluations  -2 Res Log Like   Criterion
+                                  ---------  -----------  ---------------  ----------
+                                          0            1    1061.00688980            
+                                          1            1    1055.13015640  0.02333766
+                                          2            1    1052.90087844  0.05851561
+                                          3            1    1046.91796988  0.01932283
+                                          4            1    1046.06890167  0.02284338
+                                          5            1    1044.88629028  0.06183844
+                                          6            5    1042.72779473  0.00206393
+                                          7            2    1042.05253651  0.00031661
+                                          8            1    1041.86439908  0.00002204
+                                          9            1    1041.85229902  0.00000016
+                                         10            1    1041.85221270  0.00000000
+
+                                               Convergence criteria met.
+
+
+                                            Covariance Parameter Estimates 
+
+                                            Cov Parm   Subject     Estimate
+                                            ---------  --------  ----------
+                                            Intercept  Species   88779.5877
+                                            Height     Species    1632.0164
+                                            Residual              1641.4755
+
+                                                    Fit Statistics           
+
+                                          Statistic                     Value
+                                          ------------------------  ---------
+                                          -2 Res Log Likelihood     1041.8522
+                                          AIC (Smaller is Better)   1047.8522
+                                          AICC (Smaller is Better)  1048.1131
+                                          BIC (Smaller is Better)   1046.6805
+
+                                                   Estimated G Matrix                   
+
+                                     Row  Effect     Species           Col1         Col2
+                                --------  ---------  --------  ------------  -----------
+                                       1  Intercept  Bream     88779.587734             
+                                       2  Height     Bream                   1632.016420
+
+                                               Solution for Fixed Effects                      
+
+                         Effect          Estimate  Standard Error        DF   t Value  Pr > |t|
+                         -------------  ---------  --------------  --------  --------  --------
+                         Intercept      -226.4926        167.7545       4.0     -1.35    0.2483
+                         Height           24.8315         26.3769       4.0      0.94    0.3998
+                         Height*Height     3.1082          1.0159       4.0      3.06    0.0377
+
+                                             Type 3 Tests of Fixed Effects            
+
+                                 Effect           Num DF    Den DF   F Value    Pr > F
+                                 -------------  --------  --------  --------  --------
+                                 Height                1       4.0      0.89    0.3998
+                                 Height*Height         1       4.0      9.36    0.0377
+
+                                                   The Jenner System             18:06 Wednesday, December 2, 2026     2
+
+
+                                                   The PLM Procedure
+
+  Restored Item Store: WORK.PECES
+
+  Created By:          PROC MIXED
+  Class Variables:     Species
+  Model Effects:       Intercept Height Height*Height
+
+
+               Class Level Information
+
+  Class                Levels    Values
+  Species                   5    Bream Parkki Perch Roach Whitefish
+

@@ -1,0 +1,83 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          %LET n = 10000;
+4          %LET m = 16;
+5          %LET a = 2;
+6          %LET b = 4;
+7          %LET nsim = 500;
+8          PROC IML;
+9              nsim = &nsim;
+10             START betabin (n,m,a,b) GLOBAL (nsim);
+11                 x = J(n,1);
+12                 DO i = 1 TO n;
+13                     y = J(1,1);
+14                     CALL RANDGEN(y,"BETA",a,b);
+15                     xly = J(1,1);
+16                     ylx = J(1,1);
+17                     DO j = 1 TO nsim;
+18                         CALL RANDGEN(xly,"BINOMIAL",y,m);
+19                         CALL RANDGEN(ylx,"BETA",xly+a,m-xly+b);
+20                         y = ylx;
+21                     END;
+22                     x[i] = xly;
+23                 END;
+24                 RETURN(x);
+25             FINISH;
+26             x = betabin(&n,&m,&a,&b);
+27             CREATE datos FROM x[COLNAME = "x"];
+28             APPEND FROM x;
+29         QUIT;
+NOTE: PROC IML 
+
+
+NOTE: PROC IML elapsed:
+  wall  8.71 seconds
+  cpu   8.72 seconds
+30         PROC FREQ DATA = datos NOPRINT;
+31             TABLES x / OUT = tabla;
+32         RUN;
+NOTE: PROC FREQ
+NOTE: Output dataset WORK.TABLA has 15 observations and 3 variables.
+NOTE: PROC FREQ statement used.
+33         DATA tabla;
+34             SET tabla;
+35         	DROP percent;
+36         	LABEL count = "Observada" prob = "Esperada";
+37         	count = count/&n;
+38         	/* Vea PDF function: r failures, given k successes r = 0,1,...*/
+39         	prob = COMB(&m,x)*GAMMA(&a+&b)/(GAMMA(&a)*GAMMA(&b))*GAMMA(x+&a)*GAMMA(&m+&b-x)/GAMMA(&m+&a+&b);
+40         RUN;
+NOTE: DATA WORK.TABLA
+
+
+NOTE: There were 15 observations read from the data set WORK.TABLA.
+NOTE: The data set WORK.TABLA has 15 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+41         symbol1 value=dot;
+42         symbol2 value=square color=red;
+43         legend1 label=none
+44                 position=(top center inside)
+45                 mode=share;
+46         TITLE "Simulaci�n Beta-binomial con el muestreador de Gibbs";
+47         PROC GPLOT DATA = tabla;
+48         	PLOT count*x prob*x /OVERLAY LEGEND = legend1;
+49         	TITLE2 "Comparaci�n de probabilidades";
+50         RUN;
+51         QUIT;
+NOTE: PROC GPLOT data=WORK.TABLA
+
+52         PROC PRINT DATA = tabla LABEL;
+53         	SUM count prob;
+54         RUN;
+NOTE: PROC PRINT data=WORK.TABLA
+
+NOTE: PROC PRINT completed: 15 observations printed, 3 variables
+
+NOTE: There were 15 observations read from the data set WORK.TABLA.
+NOTE: PROC PRINT elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+NOTE: ODS plot written: ./ods_output/gplot_basic.svg

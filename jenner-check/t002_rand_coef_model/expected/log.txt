@@ -1,0 +1,47 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          /* This programme creates a random coefficient model.
+4          Fish are nested in species
+5          We wanto to compute an intercept and a slope for every species.
+6          */
+7          proc mixed data = sashelp.fish;
+8          class species;
+9          model weight = height height*height /solution outpred=pred;
+10         random int height/ subject = species G;
+11         store out = peces;
+12         run;
+NOTE: PROC MIXED data=SASHELP.FISH
+
+NOTE: ODS plot written: ./ods_output/mixed_residuals_vs_predicted.svg
+NOTE: ODS plot written: ./ods_output/mixed_residual_histogram_panel.svg
+NOTE: ODS plot written: ./ods_output/mixed_residuals_vs_obs_order.svg
+NOTE: ODS plot written: ./ods_output/mixed_qq_plot.svg
+NOTE: PROC MIXED ODS Graphics generated.
+NOTE: OUTP= dataset 'WORK.PRED' created with 100 observations.
+13
+14         proc plm restore = peces;
+15         effectplot fit(x=height);
+16         run;
+NOTE: PROC PLM restore=WORK.PECES
+
+NOTE: PROC PLM: loaded 4 fit statistic(s) from item store.
+NOTE: PROC PLM statement used.
+17
+18         proc sort data = pred;
+19         by height;
+20         run;
+NOTE: PROC SORT data=WORK.PRED
+
+NOTE: There were 100 observations read from the data set WORK.PRED.
+NOTE: The data set WORK.PRED has 100 observations and 14 variables.
+NOTE: PROC SORT statement used.
+21
+22         proc sgplot data = pred;
+23         scatter x = height y = weight /group =species;
+24         series x = height y = pred /group =species curvelabel;
+25         run;
+NOTE: PROC SGPLOT data=WORK.PRED
+
+NOTE: PROC SGPLOT output written to: ./ods_output/sgplot.svg
+NOTE: ODS plot written: ./ods_output/fitplot.svg

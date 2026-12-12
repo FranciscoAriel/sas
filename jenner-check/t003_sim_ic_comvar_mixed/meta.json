@@ -1,0 +1,7 @@
+{
+  "bundle": "t003_sim_ic_comvar_mixed",
+  "source_file": "sim_IC_comvar_mixed.sas",
+  "source_blob_sha": "a27f10de7928d7800eb13466fba9eb4aae6e4c7e",
+  "source_commit": "3be4a6ecf7a2daec29c59d4a6b34146badc17c45",
+  "notes": "Author's script, byte-identical; only change is the obs=100 autoexec."
+}

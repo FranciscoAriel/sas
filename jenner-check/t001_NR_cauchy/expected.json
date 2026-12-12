@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-02T18:06:15.546948Z",
+  "_captured_run_id": "r_6f00305f0949462db2f81e73fcd1f286",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: DATA WORK.X",
+    "NOTE: The data set WORK.X has 5 observations and 1 variables.",
+    "NOTE: PROC IML "
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-02T18:06:18.132785Z",
+  "_captured_run_id": "r_e74c93be9e894297a5e571f7704052db",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: PROC MIXED data=SASHELP.FISH",
+    "NOTE: ODS plot written: ./ods_output/mixed_residuals_vs_predicted.svg",
+    "NOTE: ODS plot written: ./ods_output/mixed_residual_histogram_panel.svg"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

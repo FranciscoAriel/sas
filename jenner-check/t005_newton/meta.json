@@ -1,0 +1,7 @@
+{
+  "bundle": "t005_newton",
+  "source_file": "newton.sas",
+  "source_blob_sha": "8be006cc9332f96bfe1e0522d93d56d8e28ed532",
+  "source_commit": "3be4a6ecf7a2daec29c59d4a6b34146badc17c45",
+  "notes": "Author's script, byte-identical; only change is the obs=100 autoexec."
+}

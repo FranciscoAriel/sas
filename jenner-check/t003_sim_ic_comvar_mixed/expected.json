@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-02T18:06:21.671780Z",
+  "_captured_run_id": "r_a9e5232e5b0f40b9a1f7ea40c8282d5a",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: DATA WORK.BOND",
+    "NOTE: Processing inline DATALINES (21 lines)",
+    "NOTE: The data set WORK.BOND has 21 observations and 3 variables."
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}

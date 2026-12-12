@@ -1,0 +1,7 @@
+{
+  "bundle": "t002_rand_coef_model",
+  "source_file": "rand_coef_model.sas",
+  "source_blob_sha": "e6348ab9edd23b0ff0dda3ca96f3250d1264f9f9",
+  "source_commit": "3be4a6ecf7a2daec29c59d4a6b34146badc17c45",
+  "notes": "Author's script, byte-identical; only change is the obs=100 autoexec."
+}

@@ -1,0 +1,77 @@
+                                                   The Jenner System             18:06 Wednesday, December 2, 2026     1
+
+                                                  The Mixed Procedure
+                                                   Model Information               
+
+                                     Data Set                             WORK.BOND
+                                     Dependent Variable                        pres
+                                     Covariance Structure       Variance Components
+                                     Estimation Method                         REML
+                                     Residual Variance Method               Profile
+                                     Fixed Effects SE Method            Model-Based
+                                     Degrees of Freedom Method          Containment
+
+                                                Class Level Information     
+
+                                           Class       Levels  Values       
+                                           --------  --------  -------------
+                                           ingot            7  1 2 3 4 5 6 7
+                                           metal            3  c i n        
+
+                                                      Dimensions           
+
+                                            Covariance Parameters         2
+                                            Columns in X                  4
+                                            Columns in Z                  7
+                                            Subjects                      1
+                                            Max Obs per Subject          21
+
+                                                Number of Observations          
+
+                                       Number of Observations Read            21
+                                       Number of Observations Used            21
+                                       Number of Observations Not Used         0
+
+                                                   Iteration History                 
+
+                                  Iteration  Evaluations  -2 Res Log Like   Criterion
+                                  ---------  -----------  ---------------  ----------
+                                          0            1     107.80152660            
+                                          1            1     107.79022683  0.00000046
+                                          2            1     107.79020201  0.00000000
+
+                                               Convergence criteria met.
+
+
+                                             Covariance Parameter Estimates                           
+
+                  Cov Parm  Estimate  Standard Error   Z Value    Pr > Z     Alpha     Lower     Upper
+                  --------  --------  --------------  --------  --------  --------  --------  --------
+                  ingot      11.4478          8.7204      1.31    0.0946    0.0500    3.8811  121.5466
+                  Residual   10.3716          4.2342      2.45    0.0072    0.0500    5.3332   28.2618
+
+                                                     Fit Statistics          
+
+                                           Statistic                    Value
+                                           ------------------------  --------
+                                           -2 Res Log Likelihood     107.7902
+                                           AIC (Smaller is Better)   111.7902
+                                           AICC (Smaller is Better)  112.5902
+                                           BIC (Smaller is Better)   111.6820
+
+                                             Type 3 Tests of Fixed Effects          
+
+                                    Effect      Num DF    Den DF   F Value    Pr > F
+                                    --------  --------  --------  --------  --------
+                                    metal            2      12.0      6.36    0.0131
+
+                                                Componentes de varianza          18:06 Wednesday, December 2, 2026     2
+
+                                                  The MEANS Procedure
+
+                                Variable            Mean          Median         Std Dev
+                                --------------------------------------------------------
+                                v1            17.9404955      20.6155802      12.9326453
+                                v2             9.8661862       7.8488945       5.0870760
+                                --------------------------------------------------------
+

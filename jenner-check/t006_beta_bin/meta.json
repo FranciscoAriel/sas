@@ -1,0 +1,7 @@
+{
+  "bundle": "t006_beta_bin",
+  "source_file": "beta_bin.sas",
+  "source_blob_sha": "7f7d9194a3ff613c227e3b0b3e576da6c259d116",
+  "source_commit": "3be4a6ecf7a2daec29c59d4a6b34146badc17c45",
+  "notes": "Author's script, byte-identical; only change is the obs=100 autoexec."
+}

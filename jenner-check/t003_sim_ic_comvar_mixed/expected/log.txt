@@ -1,0 +1,137 @@
+1          options obs=100; /* cap input rows for the captured run */
+NOTE: Option OBS changed to 100.
+2
+3          data bond;
+4            input ingot metal $ pres;
+5            datalines;
+27         ;
+28         run;
+NOTE: DATA WORK.BOND
+
+NOTE: Processing inline DATALINES (21 lines)
+
+NOTE: The data set WORK.BOND has 21 observations and 3 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+29         proc mixed data=bond cl covtest;
+30            class ingot metal;
+31            model pres=metal;
+32            random ingot;
+33         run;
+NOTE: PROC MIXED data=WORK.BOND
+
+NOTE: ODS plot written: ./ods_output/mixed_residuals_vs_predicted.svg
+NOTE: ODS plot written: ./ods_output/mixed_residual_histogram_panel.svg
+NOTE: ODS plot written: ./ods_output/mixed_residuals_vs_obs_order.svg
+NOTE: ODS plot written: ./ods_output/mixed_qq_plot.svg
+NOTE: PROC MIXED ODS Graphics generated.
+34         PROC IML;
+35         	use bond;
+36         	n=21;
+37         	m = 10000;
+38         	s2 = 10.3716;
+39         	s2g = 11.4478;
+40         	j = 3; /* tratamientos */
+41         	k = 7; /* bloques */
+42         	betas = {71.1,-0.9143,4.8,0}; /* matriz 4 X 1 */
+43         	gamas = {-1.5580,-3.7086,4.0743,0.2341,0.8485,-3.0429,3.1527}; /* Matriz de 7 X 1 */
+44         	G = s2g*I(k); /* 7 X 7 */
+45         	R = s2*I(n); /* 21 X 21 */
+46         	unoj = j(j,1,1);
+47         	z = block(unoj,unoj,unoj,unoj,unoj,unoj,unoj); /* Matriz de 21 X 7 */
+48         	V = Z*G*t(z) +R;
+49         	unon = j(n,1,1);
+50         	unok = j(k,1,1);
+51         	cerok = j(k,1,0);
+52         	xx = block(unok,unok,cerok);
+53         	x = unon || (xx); /* Matriz de 21 X 4 */
+54         	mu = x*betas+z*gamas;
+55         	DO i = 1 TO m;
+56         		e = RANDNORMAL(1,mu,v);
+57         		y = t(e);
+58         		muestra = J(n,1,i);
+59         		abc = abc // (muestra || y || x[,2:4] || z);
+60         	END;
+61         	CREATE datos FROM abc[COLNAME = {"muestra","Y","Trat1","Trat2","Trat3","b1","b2","b3","b4","b5","b6","b7"}] ;
+62         	APPEND FROM abc;
+63         QUIT;
+NOTE: PROC IML 
+
+
+NOTE: PROC IML elapsed:
+  wall  0.57 seconds
+  cpu   0.58 seconds
+64
+65         DATA simu;
+66         	SET datos;
+67         	metal = "c";
+68         	IF trat1 EQ 1 THEN metal = "n";
+69         	IF trat2 EQ 1 THEN metal = "i";
+70         	IF b1 EQ 1 THEN ingot = 1;
+71         	IF b2 EQ 1 THEN ingot = 2;
+72         	IF b3 EQ 1 THEN ingot = 3;
+73         	IF b4 EQ 1 THEN ingot = 4;
+74         	IF b5 EQ 1 THEN ingot = 5;
+75         	IF b6 EQ 1 THEN ingot = 6;
+76         	IF b7 EQ 1 THEN ingot = 7;
+77         	keep muestra y metal ingot;
+78         RUN;
+NOTE: DATA WORK.SIMU
+
+
+NOTE: There were 100 observations read from the data set WORK.DATOS.
+NOTE: The data set WORK.SIMU has 100 observations and 4 variables.
+NOTE: DATA elapsed:
+  wall  0.00 seconds
+  cpu   0.00 seconds
+79         options nonotes;
+80         ods select none;
+81         PROC MIXED DATA = simu;
+82         	by muestra;
+83         	CLASS metal ingot;
+84         	MODEL y = metal/ SOLUTION;
+85         	*specify the G matrix in the mixed model;
+86         	RANDOM ingot;
+87         	ODS OUTPUT CovParms = cvn1000;
+88         	TITLE "Componentes de varianza";
+89         RUN;
+90         ods select all;
+91         proc transpose data = cvn1000 out = sim1(drop=_name_) prefix = v;
+92         	by muestra;
+93         	var estimate;
+94         run;
+95         proc means data = sim1 mean median stddev;
+96         	var v1 v2;
+97         run;
+98         proc sgplot data = sim1;
+99         	histogram v1;
+100        	density v1/type = kernel;
+101        run;
+102        quit;
+103        proc sgplot data = sim1;
+104        	histogram v2;
+105        	density v2/type = kernel;
+106        run;
+107        quit;
+108        proc sort data = sim1 out = intv1;
+109        	by v1;
+110        run;
+111        proc sort data = sim1 out = intv2;
+112        	by v2;
+113        run;
+114
+115        data intv1;
+116        	set intv1;
+117        	keep v1;
+118        	if _n_ eq 500 or _n_ eq 9750 then output;
+119        run;
+120        data intv2;
+121        	set intv2;
+122        	keep v2;
+123        	if _n_ eq 500 or _n_ eq 9750 then output;
+124        run;
+125        proc print data = intv1;
+126        run;
+127        proc print data = intv2;
+128        run;

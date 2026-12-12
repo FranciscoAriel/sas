@@ -1,0 +1,19 @@
+{
+  "_captured_at": "2026-12-02T18:06:23.303814Z",
+  "_captured_run_id": "r_c099c8ba632f41cda47ad2bc7e98fe70",
+  "status": "ok",
+  "exit_code": 0,
+  "log_contains": [
+    "NOTE: DATA WORK.DENSITY",
+    "NOTE: The data set WORK.DENSITY has 61 observations and 3 variables.",
+    "NOTE: PROC GPLOT data=WORK.DENSITY"
+  ],
+  "log_does_not_contain": [
+    "ERROR:",
+    "[JENNER-ERROR"
+  ],
+  "diagnostics": {
+    "parse_warnings": [],
+    "runtime_warnings": []
+  }
+}
